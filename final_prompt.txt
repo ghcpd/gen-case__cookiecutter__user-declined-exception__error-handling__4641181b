@@ -1,0 +1,67 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: cookiecutter/cookiecutter
+- Local repo: /tmp/bugbash_gen-case__cookiecutter__user-declined-exception__error-handling__4641181b_gpt-5.4_3izz_iqk/repo  (read & edit files here)
+- Docker container: bugbash-b12195e9  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Upgrading to latest version breaks two things: config overrides crash and re-download flow crashes
+
+Hey folks, I just upgraded cookiecutter to the latest version and I'm seeing two separate issues that are breaking my workflow. I'm not sure if they're related or not, but they both started after the upgrade.
+
+### Problem 1: Project generation crashes when my user config has a value that doesn't match the template choices
+
+I have a global user config file where I set some default values for templates I use frequently. One of my templates has a choice variable (like picking an orientation or a license type), and my config file has a value that doesn't match any of the available choices in the template. 
+
+Previously this was fine — cookiecutter would just show me a warning and let me pick the right value interactively. Now it just blows up with an unhandled error and the whole generation process dies. No warning, no chance to fix it, just a crash.
+
+This is really annoying because I share my user config across a bunch of different templates, and not every default makes sense for every template. The old behavior of just warning and moving on was exactly what I needed.
+
+I'm wondering if maybe there was a Python version change or something with the warnings module? I'm on Python 3.11 but I also tried 3.12 and same thing. Maybe a dependency got updated that changed how warnings are dispatched?
+
+### Problem 2: Declining to re-download a template now crashes instead of exiting cleanly
+
+When I try to use a template I've already downloaded before, cookiecutter asks me if I want to delete and re-download it. If I say no, it then asks if I want to reuse the existing version. If I say no to that too, it used to just exit cleanly. Now it throws some kind of exception instead.
+
+This is breaking my CI pipeline because I have error handling that catches clean exits, but now it's getting some kind of unexpected error type that my wrapper script doesn't know how to handle. The process still terminates, but the exit behavior is different enough that my automation around it is confused.
+
+I'm guessing maybe something changed with how the process termination works? Could be a click library update or something? I'm using cookiecutter as a library in some places and as a CLI in others, and the library usage is the one that's really broken because the exception type that comes back is not what I was catching before.
+
+### Environment
+- OS: Ubuntu 22.04
+- Python: 3.11.5 (also tried 3.12)
+- cookiecutter: latest from main
+- pip: 23.3.1
+- Also tried in a fresh virtualenv, same results
+
+Would really appreciate if someone could look into this. The config override issue is the most painful one since it makes some of my templates completely unusable with my global config.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-b12195e9 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__user-declined-exception__error-handling__4641181b_gpt-5.4_3izz_iqk/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-b12195e9 bash -c "cd /repo && python3 -m pytest tests/test_generate_context.py::test_apply_overwrites_does_not_modify_choices_for_invalid_overwrite tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__user-declined-exception__error-handling__4641181b_gpt-5.4_3izz_iqk/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__user-declined-exception__error-handling__4641181b_gpt-5.4_3izz_iqk/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-b12195e9 bash -c "cd /repo && python3 -m pytest tests/test_generate_context.py::test_apply_overwrites_does_not_modify_choices_for_invalid_overwrite tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__user-declined-exception__error-handling__4641181b_gpt-5.4_3izz_iqk/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
