@@ -435,9 +435,9 @@ def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
     if ok_to_reuse:
         return False
 
-    from cookiecutter.exceptions import UserDeclinedAction
+    import sys
 
     msg = (
         f"User declined to delete or reuse the existing resource at '{path}'"
     )
-    raise UserDeclinedAction(msg)
+    sys.exit(msg)

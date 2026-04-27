@@ -97,10 +97,11 @@ def apply_overwrites_to_context(
                     context_value.insert(0, overwrite)
                 else:
                     msg = (
+                        f"Invalid default received: "
                         f"{overwrite} provided for choice variable "
                         f"{variable}, but the choices are {context_value}."
                     )
-                    raise ValueError(msg)
+                    warnings.warn(msg, UserWarning, stacklevel=1)
         elif isinstance(context_value, dict) and isinstance(overwrite, dict):
             # Partially overwrite some keys in original dict
             apply_overwrites_to_context(
