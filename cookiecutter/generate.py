@@ -61,6 +61,7 @@ def apply_overwrites_to_context(
     overwrite_context: dict[str, Any],
     *,
     in_dictionary_variable: bool = False,
+    warn_on_invalid_choice: bool = False,
 ) -> None:
     """Modify the given context in place based on the overwrite_context."""
     for variable, overwrite in overwrite_context.items():
@@ -100,7 +101,14 @@ def apply_overwrites_to_context(
                         f"{overwrite} provided for choice variable "
                         f"{variable}, but the choices are {context_value}."
                     )
-                    raise ValueError(msg)
+                    if warn_on_invalid_choice:
+                        warnings.warn(
+                            f"Invalid default received: {msg}",
+                            UserWarning,
+                            stacklevel=2,
+                        )
+                    else:
+                        raise ValueError(msg)
         elif isinstance(context_value, dict) and isinstance(overwrite, dict):
             # Partially overwrite some keys in original dict
             apply_overwrites_to_context(
@@ -161,7 +169,7 @@ def generate_context(
     # Overwrite context variable defaults with the default context from the
     # user's global config, if available
     if default_context:
-        apply_overwrites_to_context(obj, default_context)
+        apply_overwrites_to_context(obj, default_context, warn_on_invalid_choice=True)
     if extra_context:
         apply_overwrites_to_context(obj, extra_context)
 

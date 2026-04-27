@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from collections import OrderedDict
 from collections.abc import Iterator
 from itertools import starmap
@@ -435,9 +436,4 @@ def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
     if ok_to_reuse:
         return False
 
-    from cookiecutter.exceptions import UserDeclinedAction
-
-    msg = (
-        f"User declined to delete or reuse the existing resource at '{path}'"
-    )
-    raise UserDeclinedAction(msg)
+    sys.exit(1)
